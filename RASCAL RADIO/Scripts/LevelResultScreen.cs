@@ -160,8 +160,11 @@ public partial class LevelResultScreen : CanvasLayer
         btnRow.AddThemeConstantOverride("separation", 14);
         col.AddChild(btnRow);
 
-        _btn = MakeButton("BACK TO LOBBY", outline: canNext);
-        _btn.Pressed += Leave;
+        // last level, passed: the main button becomes FINISH DUTY and rolls the credits
+        bool finishDuty = gs != null && gs.IsFinalLevel && !failed;
+        _btn = MakeButton(finishDuty ? "FINISH DUTY" : "BACK TO LOBBY", outline: canNext);
+        if (finishDuty) _btn.Pressed += FinishDuty;
+        else _btn.Pressed += Leave;
         btnRow.AddChild(_btn);
 
         _restartBtn = MakeButton("RESTART", outline: true);
@@ -417,6 +420,19 @@ public partial class LevelResultScreen : CanvasLayer
         var tw = CreateTween();
         tw.TweenProperty(_cover, "color:a", 1.0f, 0.4);   // fade to black, then go back
         tw.TweenCallback(Callable.From(() => GameSession.Instance.ReturnToParty()));
+    }
+
+    // Last level: fade to black, then everybody goes to the credits.
+    private void FinishDuty()
+    {
+        if (_leaving) return;
+        _leaving = true;
+        DisableButtons();
+        _cover.MouseFilter = Control.MouseFilterEnum.Stop;
+
+        var tw = CreateTween();
+        tw.TweenProperty(_cover, "color:a", 1.0f, 0.8);
+        tw.TweenCallback(Callable.From(() => GameSession.Instance.FinishDuty()));
     }
 
     // ===== builders =====

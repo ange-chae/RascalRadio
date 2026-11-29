@@ -25,6 +25,13 @@ public partial class Credits : Control
     [Export(PropertyHint.Range, "0,0.5,0.01")] public float ScanlineStrength { get; set; } = 0.12f;
     [Export(PropertyHint.Range, "0,1,0.01")] public float VignetteStrength { get; set; } = 0.40f;
 
+    // ---- background music ----
+    [Export] public AudioStream Music { get; set; }   // optional: otherwise loads MusicPath
+    [Export] public string MusicPath { get; set; } = "res://assets/sfx/bgm/credits.mp3";
+    [Export(PropertyHint.Range, "-40,6,0.5")] public float MusicVolumeDb { get; set; } = -6f;
+    [Export] public float MusicFadeInSeconds { get; set; } = 1.5f;
+    [Export] public float MusicFadeOutSeconds { get; set; } = 0.4f;
+
     [Export(PropertyHint.File, "*.tscn")]
     public string MenuScenePath { get; set; } = "res://scenes/menu.tscn";
 
@@ -53,6 +60,8 @@ public partial class Credits : Control
 
     private const string FontFolder = "res://assets/fonts";
     private readonly List<Control> _entryNodes = new();
+    private AudioStreamPlayer _music;
+    private bool _leaving;
 
     public override void _Ready()
     {
@@ -70,6 +79,7 @@ public partial class Credits : Control
         BuildLayout();
         if (StaticOverlay) BuildStaticOverlay();
         PlayIntro();
+        StartMusic();
     }
 
     // ------------------------------------------------------------------ build
@@ -288,14 +298,18 @@ uniform float scanline_count = 240.0;
 uniform float vignette_strength = 0.4;
 uniform vec2 grain_grid = vec2(320.0, 180.0);
 
+// no sin(): stays accurate with big numbers, so the grain looks the same after hours
 float hash(vec2 p) {
-	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
 }
 
 void fragment() {
 	// grain that changes ~24 times per second
-	float frame = floor(TIME * 24.0);
-	float n = hash(floor(UV * grain_grid) + frame * 17.0) - 0.5;
+	// frame loops every ~43 s so the numbers never grow (random grain has no visible seam)
+	float frame = mod(floor(TIME * 24.0), 1024.0);
+	float n = hash(floor(UV * grain_grid) + vec2(frame * 17.0, frame * 31.0)) - 0.5;
 	float a_noise = abs(n) * 2.0 * noise_strength;
 	vec3 noise_col = vec3(n > 0.0 ? 1.0 : 0.0);
 
@@ -308,7 +322,7 @@ void fragment() {
 	a_dark = clamp(a_dark + v * vignette_strength, 0.0, 1.0);
 
 	// slow, very soft brightness flicker
-	a_noise *= 0.85 + 0.15 * sin(TIME * 7.0);
+	a_noise *= 0.85 + 0.15 * sin(mod(TIME, 89.7598) * 7.0);   // 89.7598 * 7 = 100 full turns, so it loops cleanly
 
 	// noise on top of the darkening layer
 	float a = a_noise + a_dark * (1.0 - a_noise);
@@ -430,9 +444,61 @@ void fragment() {
         }
     }
 
+    // ---------- background music ----------
+
+    private void StartMusic()
+    {
+        Music ??= ResourceLoader.Exists(MusicPath) ? GD.Load<AudioStream>(MusicPath) : null;
+        if (Music == null)
+        {
+            GD.PrintErr($"Credits: music not found at {MusicPath}");
+            return;
+        }
+
+        // loop the track (works for mp3 / ogg / wav)
+        if (Music is AudioStreamMP3 mp3) mp3.Loop = true;
+        else if (Music is AudioStreamOggVorbis ogg) ogg.Loop = true;
+        else if (Music is AudioStreamWav wav) wav.LoopMode = AudioStreamWav.LoopModeEnum.Forward;
+
+        _music = new AudioStreamPlayer
+        {
+            Stream = Music,
+            VolumeDb = -40f,
+            Bus = AudioServer.GetBusIndex("Music") >= 0 ? "Music" : "Master"
+        };
+        AddChild(_music);   // child of this scene, so it stops by itself when the scene is left
+        _music.Play();
+
+        CreateTween().TweenProperty(_music, "volume_db", MusicVolumeDb, MusicFadeInSeconds);
+    }
+
     private void GoBack()
     {
-        Error err = GetTree().ChangeSceneToFile(MenuScenePath);
+        if (_leaving) return;
+        _leaving = true;
+
+        if (_music != null && _music.Playing)
+        {
+            // short fade-out, then leave
+            Tween tw = CreateTween();
+            tw.TweenProperty(_music, "volume_db", -40f, MusicFadeOutSeconds);
+            tw.TweenCallback(Callable.From(LoadMenu));
+        }
+        else LoadMenu();
+    }
+
+    private void LoadMenu()
+    {
+        // credits rolled by FINISH DUTY: the room is still open, so go back to the players list
+        string target = MenuScenePath;
+        var gs = GameSession.Instance;
+        if (gs != null && gs.CreditsFromDuty)
+        {
+            gs.CreditsFromDuty = false;
+            target = GameSession.PartyScenePath;
+        }
+
+        Error err = GetTree().ChangeSceneToFile(target);
         if (err != Error.Ok)
             GD.PrintErr($"Failed to load menu scene: {err}");
     }

@@ -17,7 +17,7 @@ public static class TutorialText
     },
         TutorialStep.PracticeCaller => new[]
         {
-        "We've got two callers waiting.",
+        "Lucky us. We've got two callers waiting.",
     },
         TutorialStep.GoLive => new[]
         {
@@ -30,22 +30,20 @@ public static class TutorialText
     },
         TutorialStep.PianoModule => new[]
         {
-        "Line's fixed. Good.",
-        "Next up is the Studio Piano. We open every segment with a jingle.",
+        "Line's fixed. Good. Moving on.",
+        "Next up is the Studio Piano. We open every segment with a jingle. Same routine, every day.",
     },
         TutorialStep.SuspiciousCaller => new[]
         {
-        "Another caller. Ugh, You know the drill.",
+        "Another caller. You know the drill.",
         "Check the caller's story before you make a deci— *KRRRK*",
-        "*bzzzt... zzzt... fzzzzt*",
-        "...Hello? Can you hear me?",
-        "...Hello?"
+        "...Hello? Can you hear me?.. Hello?",
+        "..."
     },
         _ => new[]
         {
         "Orientation's over. You've got the basics down, more or less.",
         "I'll leave the rest to you. Try to keep the sta— *KRRRK*",
-        "*bzzzt... zzzt... click.*",
         "...."
     }
     };
@@ -54,13 +52,13 @@ public static class TutorialText
 
     public static string Job(TutorialStep s, string role) => (s, role) switch
     {
-        (TutorialStep.MeetStudio, "Broadcaster") => "Broadcaster, take a look at your Task list and Prompter. Familiarize yourself with them, then press GOT IT.",
-        (TutorialStep.MeetStudio, "Operator") => "Operator, check the Task list and the Studio Desk. You'll be handling the callers, so make sure you know where everything is. Press GOT IT when you're done.",
-        (TutorialStep.MeetStudio, "Technician") => "Technician, look through the Manual. You'll be responsible for keeping the equipment running. Press GOT IT when you're ready.",
+        (TutorialStep.MeetStudio, "Broadcaster") => "Broadcaster, take a look at your Task list and Prompter. You'll be staring at those all day.",
+        (TutorialStep.MeetStudio, "Operator") => "Operator, check the Task list and Studio Desk. You'll be handling the callers. Try not to lose track.",
+        (TutorialStep.MeetStudio, "Technician") => "Technician, look through the Manual. You'll be keeping the equipment alive. Good luck with that.",
 
-        (TutorialStep.PracticeCaller, "Operator") => "Operator, read each caller's story aloud to the Broadcaster.",
+        (TutorialStep.PracticeCaller, "Operator") => "Let's start with the easy part. Operator, read each caller's story aloud to the Broadcaster.",
         (TutorialStep.PracticeCaller, "Broadcaster") => "Broadcaster, listen to the Operator, then press ACCEPT or REJECT whether it matches the assigned topic",
-        (TutorialStep.PracticeCaller, _) => "Technician, wait for them to finish.",
+        (TutorialStep.PracticeCaller, _) => "Technician, wait for them to finish. Enjoy the silence while it lasts.",
 
         (TutorialStep.GoLive, "Broadcaster") => "Broadcaster, follow the keys on the Prompter using WASD in your keyboard. Press them in the correct order to keep the words moving.",
 
@@ -77,7 +75,7 @@ public static class TutorialText
         (TutorialStep.SuspiciousCaller, _) => "Technician, listen to the caller's story as well. See if you can identify anything that doesn't add up.",
 
         _ => "Coordinate with your team and follow your assigned responsibilities."
-    };
+    };  
 
     public static string DoneWhen(TutorialStep s) => s switch
     {

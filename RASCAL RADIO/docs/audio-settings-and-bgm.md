@@ -8,7 +8,7 @@ This note describes the radio settings UI, the shared audio controls, and the ba
 
 ```text
 BGM tracks ──> BGM bus ──┐
-                         ├──> Master bus ──> speakers
+						 ├──> Master bus ──> speakers
 Sound effects ─> SFX bus ┘
 ```
 
@@ -24,16 +24,16 @@ The bus helper reuses an existing bus or creates it, then routes it to Master:
 ```csharp
 private static int GetOrCreateBus(string name)
 {
-    int busIndex = AudioServer.GetBusIndex(name);
-    if (busIndex < 0)
-    {
-        AudioServer.AddBus();
-        busIndex = AudioServer.BusCount - 1;
-        AudioServer.SetBusName(busIndex, name);
-    }
+	int busIndex = AudioServer.GetBusIndex(name);
+	if (busIndex < 0)
+	{
+		AudioServer.AddBus();
+		busIndex = AudioServer.BusCount - 1;
+		AudioServer.SetBusName(busIndex, name);
+	}
 
-    AudioServer.SetBusSend(busIndex, "Master");
-    return busIndex;
+	AudioServer.SetBusSend(busIndex, "Master");
+	return busIndex;
 }
 ```
 
@@ -84,11 +84,11 @@ The subtraction reverses the usual slider direction to match this artwork's init
 ```csharp
 private void SyncVolumeHandle()
 {
-    float volume = AudioSettingsManager.Instance?.MasterVolumePercent ?? 100.0f;
-    float progress = 1.0f - volume / 100.0f;
-    _dragger.Position = new Vector2(
-        Mathf.Lerp(_draggerMinX, _draggerMaxX, progress),
-        _dragger.Position.Y);
+	float volume = AudioSettingsManager.Instance?.MasterVolumePercent ?? 100.0f;
+	float progress = 1.0f - volume / 100.0f;
+	_dragger.Position = new Vector2(
+		Mathf.Lerp(_draggerMinX, _draggerMaxX, progress),
+		_dragger.Position.Y);
 }
 ```
 

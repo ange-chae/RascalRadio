@@ -13,12 +13,10 @@ using System.Linq;
 // stays fully clickable.
 // Each role screen does: AddChild(new TutorialOverlay { RoleName = "Operator" });
 //
-// VOICELINES (optional): drop audio files at
-//   res://Audio/Tutorial/{StepName}_{lineIndex}.ogg      e.g. MeetStudio_0.ogg, MeetStudio_1.ogg
-// The LAST line of each step is the role-specific job, so it uses a role suffix:
-//   res://Audio/Tutorial/{StepName}_job_{RoleName}.ogg   e.g. MeetStudio_job_Operator.ogg
-// If a file exists it plays and the subtitle advances when it ends.
-// If not, the subtitle advances after a reading-time delay. Nothing else to change.
+// VOICELINES: files live in res://assets/voices/ and are called audio1, audio2, ... (.mp3, .ogg or .wav).
+// Which audio file belongs to which subtitle line is the VoiceNumbers table below.
+// A voiced line advances when the audio ends (plus a short pause); a line with no audio file
+// falls back to a reading-time delay. SPACE always skips ahead and cuts the audio.
 public partial class TutorialOverlay : CanvasLayer
 {
     [Signal] public delegate void TutorialEndedEventHandler();
@@ -39,7 +37,70 @@ public partial class TutorialOverlay : CanvasLayer
     private const int FontSize = 16;
     private const float SubtitleWidth = 620f;
     private const float PauseAfterLine = 1.2f;   // breathing room after a line ends (auto-advance only)
-    private const string VoiceFolder = "res://Audio/Tutorial/";
+    private const string VoiceFolder = "res://assets/voices/";
+    private const string VoicePrefix = "audio";                         // audio1, audio2, ...
+    private static readonly string[] VoiceExtensions = { ".mp3", ".ogg", ".wav" };
+    private const float PauseAfterVoice = 0.6f;                          // pause after a voiced line ends (auto-advance only)
+    public float VoiceVolumeDb { get; set; } = 0f;
+
+    // Subtitle line -> audio number.   "<Step>_<line number from 0>"  or  "<Step>_job_<Role>"
+    // Numbered in the order the lines play: each step's lines first, then its role instruction
+    // (Broadcaster, Operator, Technician). To change which file a line uses, just change its number.
+    // A line that isn't in this table, or is set to 0, has no voice and uses the reading-time delay.
+    // Extra volume for one audio file, in dB, by its number. Use it for a file that is way louder or quieter
+    // than the rest (+3 = a bit louder, -3 = a bit quieter). Files not listed here are left alone.
+    private static readonly Dictionary<int, float> VoiceTrimDb = new()
+    {
+        // [5] = 3f,     // audio5 is too quiet
+        // [12] = -4f,   // audio12 is too loud
+    };
+
+    private static readonly Dictionary<string, int> VoiceNumbers = new()
+    {
+        // MeetStudio
+        ["MeetStudio_0"] = 1,                    // Welcome to Rascal Radio. I'm the station manager.
+        ["MeetStudio_1"] = 2,                    // Let's get this orientation over with.
+        ["MeetStudio_job_Broadcaster"] = 13,
+        ["MeetStudio_job_Operator"] = 14,
+        ["MeetStudio_job_Technician"] = 15,
+
+        ["PracticeCaller_0"] = 3,                // We've got two callers waiting.
+        ["PracticeCaller_job_Broadcaster"] = 17,
+        ["PracticeCaller_job_Operator"] = 16,
+        ["PracticeCaller_job_Technician"] = 18,
+
+        // GoLive
+        ["GoLive_0"] = 4,                       // The prompter should be running.
+        ["GoLive_job_Broadcaster"] = 19,
+        ["GoLive_job_Operator"] = 29,           // Coordinate with your team and follow your assigned responsibilities.
+        ["GoLive_job_Technician"] = 29,         // (same line, used by every role that has no job of its own in this step)
+
+        // KeypadModule
+        ["KeypadModule_0"] = 5,                 // We've got a problem with one of the incoming lines.
+        ["KeypadModule_job_Broadcaster"] = 22,
+        ["KeypadModule_job_Operator"] = 20,
+        ["KeypadModule_job_Technician"] = 21,
+
+        // PianoModule
+        ["PianoModule_0"] = 6,                  // Line's fixed. Good.
+        ["PianoModule_1"] = 7,                  // Next up is the Studio Piano. We open every segment with a jingle.
+        ["PianoModule_job_Broadcaster"] = 23,
+        ["PianoModule_job_Operator"] = 24,
+        ["PianoModule_job_Technician"] = 25,
+
+        // SuspiciousCaller
+        ["SuspiciousCaller_0"] = 8,             // Another caller. Ugh, You know the drill.
+        ["SuspiciousCaller_1"] = 9,             // EDIT
+        ["SuspiciousCaller_3"] = 10,             // ...Hello? Can you hear me?
+        ["SuspiciousCaller_job_Broadcaster"] = 27,
+        ["SuspiciousCaller_job_Operator"] = 26,
+        ["SuspiciousCaller_job_Technician"] = 28,
+
+        // Done (no instruction line)
+        ["Done_0"] = 11,                         // Orientation's over. You've got the basics down, more or less.
+        ["Done_1"] = 12,                         // I'll leave the rest to you. Try to keep the sta— *KRRRK*
+   
+    };
     private const int SubtitleLayer = 22;     // above the Operator's module popup (layer 20)
     private const int SpotlightLayer = 21;    // dim + outline, just under the subtitles
     private const int MaxHoles = 3;
@@ -213,7 +274,7 @@ void fragment() {
         column.AddChild(_recall);
         _recall.Pressed += OnRecallPressed;
 
-        _voice = new AudioStreamPlayer { Bus = AudioSettingsManager.SfxBusName };
+        _voice = new AudioStreamPlayer { Bus = VoiceSettings.EnsureBus() };   // own bus: muted by the radio's voiceBtn
         AddChild(_voice);
 
         _dialogue.LineShown += ShowLine;
@@ -280,8 +341,8 @@ void fragment() {
         FadeTo(1f, 0.15f);
 
         var lines = TutorialText.HappeningLines(step);
-        if (step == TutorialStep.PracticeCaller)
-            lines = lines.Append($"Today's topic is {GameSession.Instance.Topic}. Only accept callers whose story fits it.").ToArray();
+        //if (step == TutorialStep.PracticeCaller)
+        //    lines = lines.Append($"Today's topic is {GameSession.Instance.Topic}. Only accept callers whose story fits it.").ToArray();
         if (step != TutorialStep.Done)
             lines = lines.Append(TutorialText.Job(step, RoleName)).ToArray();
         _stepLines = lines;
@@ -326,7 +387,8 @@ void fragment() {
 
         // Voiceline if one exists, otherwise a reading-time delay.
         float duration = PlayVoice(isJob ? $"{_step}_job_{RoleName}" : $"{_step}_{_lineIndex}");
-        if (duration <= 0f) duration = ReadTime(line);
+        bool voiced = duration > 0f;
+        if (!voiced) duration = ReadTime(line);
         _lineIndex++;
 
         _autoTween?.Kill();
@@ -334,7 +396,7 @@ void fragment() {
         {
             // Auto-advance to the next subtitle when the line is over.
             _autoTween = CreateTween();
-            _autoTween.TweenInterval(duration + PauseAfterLine);
+            _autoTween.TweenInterval(duration + (voiced ? PauseAfterVoice : PauseAfterLine));
             _autoTween.TweenCallback(Callable.From(() => { if (IsInstanceValid(this)) _dialogue.Advance(); }));
         }
         else if (ending)
@@ -355,17 +417,26 @@ void fragment() {
         }
     }
 
-    // Returns the voiceline length in seconds, or 0 if there is no audio file.
-    private float PlayVoice(string name)
+    // Plays the audio for this line and returns its length in seconds, or 0 if the line has no audio.
+    private float PlayVoice(string key)
     {
         _voice.Stop();
-        string path = $"{VoiceFolder}{name}.ogg";
-        if (!ResourceLoader.Exists(path)) return 0f;
-        var stream = GD.Load<AudioStream>(path);
-        if (stream == null) return 0f;
-        _voice.Stream = stream;
-        _voice.Play();
-        return (float)stream.GetLength();
+        if (!VoiceNumbers.TryGetValue(key, out int n) || n <= 0) return 0f;   // 0 = no voice for this line
+
+        foreach (string ext in VoiceExtensions)
+        {
+            string path = $"{VoiceFolder}{VoicePrefix}{n}{ext}";
+            if (!ResourceLoader.Exists(path)) continue;
+            var stream = GD.Load<AudioStream>(path);
+            if (stream == null) continue;
+            _voice.Stream = stream;
+            _voice.VolumeDb = VoiceVolumeDb + (VoiceTrimDb.TryGetValue(n, out float trim) ? trim : 0f);
+            _voice.Play();
+            return (float)stream.GetLength();
+        }
+
+        GD.PrintErr($"Tutorial voice: {VoiceFolder}{VoicePrefix}{n} (.mp3/.ogg/.wav) not found, used for {key}");
+        return 0f;
     }
 
     private static float ReadTime(string line) => Mathf.Max(3.5f, line.Length * 0.09f + 1.5f);

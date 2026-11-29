@@ -2,7 +2,7 @@
 
 importer="mp3"
 type="AudioStreamMP3"
-uid="uid://b5240ixt4jjb1"
+uid="uid://b3vuqc2ryjknn"
 path="res://.godot/imported/LOBBY.mp3-b87aa22b755c69358b5fb6c6a22e5e6d.mp3str"
 
 [deps]
@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/LOBBY.mp3-b87aa22b755c69358b5fb6c6a22e5e6d.mp
 
 [params]
 
-loop=true
+loop=false
 loop_offset=0
 bpm=0
 beat_count=0

@@ -411,6 +411,7 @@ public partial class BroadcasterInterface : Control
     }
 
     // ===== radio "talking" sound: loops while the player is actively typing, not once per key =====
+    private const float RingVolumeDb = -16f;   // phone ringing (0 = full, lower = quieter; was -8)
     private const float TalkVolumeDb = 1f;   // raise/lower to taste (0 = full, -10 = quiet)
     private const ulong TalkHoldMs = 1000;   // keeps playing this long after the last WASD press
     private AudioStreamPlayer _talk;
@@ -460,7 +461,7 @@ public partial class BroadcasterInterface : Control
         {
             if (!_caller.Visible)
             {
-                Sfx.Play(this, "phone_sfx", -8f);
+                Sfx.Play(this, "phone_sfx", RingVolumeDb);
                 _caller.Modulate = new Color(1, 1, 1, 0);
                 _caller.Scale = new Vector2(0.8f, 0.8f);
             }

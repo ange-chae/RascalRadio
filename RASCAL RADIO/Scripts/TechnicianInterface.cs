@@ -214,9 +214,10 @@ public partial class TechnicianInterface : PopupFrame
         var manual = GetNodeOrNull<Control>("%Popup");
         if (manual != null)
         {
-            manual.Visible = false;  // the manual starts closed
-            manual.ZIndex = 100;      // always draw above Task, TimePanel, etc.
-            manual.MoveToFront();     // and last in the tree, just in case
+            manual.Visible = false;     // the manual starts closed
+            manual.ZAsRelative = false; // use an absolute layer, same as the reboot panel
+            manual.ZIndex = 150;        // above rebootPanel (100) and rebootBtn (101)
+            manual.MoveToFront();       // and last in the tree, just in case
         }
 
         _manualBtn = GetNodeOrNull<Button>("%ManualBtn")
@@ -625,27 +626,6 @@ public partial class TechnicianInterface : PopupFrame
         _loadingLabel.Position = new Vector2(55, 376);
         _loadingLabel.Size = new Vector2(230, 24);
         AddChild(_loadingLabel);
-
-        // --- Small shortcut button at the bottom of the screen to simulate blackout ---
-        var simBlackoutBtn = new Button
-        {
-            Text = "⚡ Blackout",
-            Visible = isLevel3,
-            ZAsRelative = false,
-            ZIndex = 56,
-        };
-        simBlackoutBtn.AddThemeFontSizeOverride("font_size", 12);
-        simBlackoutBtn.SetAnchorsPreset(Control.LayoutPreset.BottomLeft);
-        simBlackoutBtn.OffsetLeft = 12;
-        simBlackoutBtn.OffsetTop = -36;
-        simBlackoutBtn.OffsetRight = 108;
-        simBlackoutBtn.OffsetBottom = -10;
-        simBlackoutBtn.Pressed += () =>
-        {
-            if (!_isBlackout && _flickerTimer.IsStopped())
-                StartFlicker();
-        };
-        AddChild(simBlackoutBtn);
 
         // --- Flicker timer ---
         _flickerTimer = new Timer { WaitTime = FlickerInterval, OneShot = false };

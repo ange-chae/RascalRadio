@@ -15,6 +15,7 @@ public partial class RadioSettings : Node2D
     private TextureRect _line;
     private Button _bgmHitbox;
     private Button _sfxHitbox;
+    private BaseButton _voiceBtn;
     private Texture2D _normalBgmTexture;
     private Texture2D _mutedBgmTexture;
     private Texture2D _normalSfxTexture;
@@ -41,6 +42,8 @@ public partial class RadioSettings : Node2D
         _sfxArtwork.MouseFilter = Control.MouseFilterEnum.Ignore;
         _dragger.MouseFilter = Control.MouseFilterEnum.Ignore;
         _line.MouseFilter = Control.MouseFilterEnum.Ignore;
+
+        SetupVoiceButton();   // independent of the artwork below
 
         _normalBgmTexture = _bgmArtwork.Texture;
         _normalSfxTexture = _sfxArtwork.Texture;
@@ -97,6 +100,38 @@ public partial class RadioSettings : Node2D
             UpdateVolumeFromPointer(localPosition.X - _dragOffset);
             GetViewport().SetInputAsHandled();
         }
+    }
+
+    // voiceBtn (already in the scene, Button or TextureButton) mutes the tutorial voiceovers.
+    private void SetupVoiceButton()
+    {
+        _voiceBtn = FindChild("voiceBtn", true, false) as BaseButton;
+        if (_voiceBtn == null)
+        {
+            GD.PushError("[RadioSettings] voiceBtn was not found in the radio scene.");
+            return;
+        }
+
+        VoiceSettings.EnsureBus();
+        _voiceBtn.ToggleMode = true;
+        _voiceBtn.FocusMode = Control.FocusModeEnum.None;
+        _voiceBtn.TooltipText = "Mute or restore voiceovers";
+        _voiceBtn.SetPressedNoSignal(VoiceSettings.Muted);
+        _voiceBtn.Toggled += OnVoiceToggled;
+        ApplyVoiceLook();
+    }
+
+    private void OnVoiceToggled(bool muted)
+    {
+        VoiceSettings.SetMuted(muted);
+        ApplyVoiceLook();
+    }
+
+    // Dimmed while muted. (If it's a TextureButton, its Pressed texture also shows while muted.)
+    private void ApplyVoiceLook()
+    {
+        if (_voiceBtn != null)
+            _voiceBtn.Modulate = VoiceSettings.Muted ? new Color(1, 1, 1, 0.45f) : Colors.White;
     }
 
     public Rect2 GetRadioBounds()

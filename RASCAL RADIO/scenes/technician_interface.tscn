@@ -11,6 +11,7 @@
 [ext_resource type="Script" uid="uid://b3bx6fw323o1y" path="res://assets/textures/RetroBar.cs" id="9_cl4jf"]
 [ext_resource type="FontFile" uid="uid://4uhripe2c31v" path="res://assets/fonts/Fredoka/static/Fredoka-Regular.ttf" id="10_3x1qp"]
 [ext_resource type="Texture2D" uid="uid://dprv1pod56gdj" path="res://assets/images/loading.png" id="11_p51f0"]
+[ext_resource type="Texture2D" uid="uid://dpj1y3lxb2djq" path="res://assets/images/keys.png" id="12_tnj3e"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_p51f0"]
 bg_color = Color(0.174824, 0.16032493, 0.17210701, 1)
@@ -68,6 +69,66 @@ border_width_bottom = 3
 border_color = Color(0.18001208, 0.12397096, 0.072565176, 1)
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qarm5"]
+bg_color = Color(0.627451, 0.59607846, 0.5411765, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.23921569, 0.22352941, 0.19215687, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nipdj"]
+bg_color = Color(0.60038817, 0.60038817, 0.60038817, 0)
+border_width_left = 4
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 6
+border_color = Color(0.08176675, 0.24873728, 0.338507, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1f8g2"]
+bg_color = Color(0.28657773, 0.44545454, 0.7821049, 0.09019608)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.11372549, 0.31764707, 0.42745098, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_w4p6j"]
+bg_color = Color(0.69803923, 0.93333334, 0.8392157, 0.1764706)
+border_width_left = 4
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 6
+border_color = Color(0.08235294, 0.24705882, 0.3372549, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tnj3e"]
+bg_color = Color(0.1882353, 0.46666667, 0.62352943, 1)
+border_width_left = 4
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 6
+border_color = Color(0.08235294, 0.24705882, 0.3372549, 1)
+
+[sub_resource type="Gradient" id="Gradient_sggwb"]
+colors = PackedColorArray(0.29868355, 0.72170204, 0.7220801, 1, 0.18802646, 0.46528184, 0.6233622, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_gn6xx"]
+gradient = SubResource("Gradient_sggwb")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m36wf"]
+bg_color = Color(0.627451, 0.59607846, 0.5411765, 1)
+border_width_left = 3
+border_width_top = 5
+border_width_right = 3
+border_color = Color(0.23921569, 0.22352941, 0.19215687, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tyn63"]
 bg_color = Color(0.3212265, 0.13212183, 0.065195315, 1)
@@ -162,66 +223,6 @@ bg_color = Color(0.6, 0.6, 0.6, 0)
 font_names = PackedStringArray("Bahnschrift")
 subpixel_positioning = 0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qarm5"]
-bg_color = Color(0.627451, 0.59607846, 0.5411765, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.23921569, 0.22352941, 0.19215687, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nipdj"]
-bg_color = Color(0.60038817, 0.60038817, 0.60038817, 0)
-border_width_left = 4
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 6
-border_color = Color(0.08176675, 0.24873728, 0.338507, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1f8g2"]
-bg_color = Color(0.28657773, 0.44545454, 0.7821049, 0.09019608)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.11372549, 0.31764707, 0.42745098, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_w4p6j"]
-bg_color = Color(0.69803923, 0.93333334, 0.8392157, 0.1764706)
-border_width_left = 4
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 6
-border_color = Color(0.08235294, 0.24705882, 0.3372549, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tnj3e"]
-bg_color = Color(0.1882353, 0.46666667, 0.62352943, 1)
-border_width_left = 4
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 6
-border_color = Color(0.08235294, 0.24705882, 0.3372549, 1)
-
-[sub_resource type="Gradient" id="Gradient_sggwb"]
-colors = PackedColorArray(0.29868355, 0.72170204, 0.7220801, 1, 0.18802646, 0.46528184, 0.6233622, 1)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_gn6xx"]
-gradient = SubResource("Gradient_sggwb")
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(0.5, 0)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m36wf"]
-bg_color = Color(0.627451, 0.59607846, 0.5411765, 1)
-border_width_left = 3
-border_width_top = 5
-border_width_right = 3
-border_color = Color(0.23921569, 0.22352941, 0.19215687, 1)
-
 [node name="technician_interface" type="Control" unique_id=414412270]
 layout_mode = 3
 anchors_preset = 15
@@ -234,10 +235,9 @@ script = ExtResource("1_t02kc")
 [node name="Background" type="TextureRect" parent="." unique_id=1732828906]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 37.0
-offset_top = 31.0
-offset_right = 1189.0
-offset_bottom = 679.0
+offset_top = -0.9999981
+offset_right = 1152.0
+offset_bottom = 647.0
 rotation = 0.00040847136
 expand_mode = 1
 
@@ -414,9 +414,62 @@ layout_mode = 2
 theme_override_colors/default_color = Color(0, 0, 0, 1)
 text = "Task"
 
+[node name="rebootPanel" type="Panel" parent="." unique_id=420747158]
+layout_mode = 0
+offset_left = 97.0
+offset_top = 426.0
+offset_right = 243.0
+offset_bottom = 565.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_qarm5")
+
+[node name="rebootBtn" type="Button" parent="rebootPanel" unique_id=2045135203]
+layout_mode = 0
+offset_left = 21.0
+offset_top = 20.0
+offset_right = 126.0
+offset_bottom = 118.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_nipdj")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_1f8g2")
+theme_override_styles/hover = SubResource("StyleBoxFlat_w4p6j")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_tnj3e")
+
+[node name="Polygon2D" type="Polygon2D" parent="rebootPanel/rebootBtn" unique_id=1017842444]
+position = Vector2(-3.0000014, -13.999994)
+scale = Vector2(1.6836481, 1.352593)
+polygon = PackedVector2Array(36, 23, 23, 48, 34, 48, 29, 68, 46.218155, 39.18399, 35, 39)
+
+[node name="TextureRect" type="TextureRect" parent="rebootPanel/rebootBtn" unique_id=1845534985]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_gn6xx")
+
+[node name="Panel" type="Panel" parent="rebootPanel" unique_id=1435398215]
+layout_mode = 0
+offset_left = 41.0
+offset_top = 139.0
+offset_right = 104.0
+offset_bottom = 222.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_m36wf")
+
+[node name="loadingBar" type="TextureRect" parent="." unique_id=1922047053]
+visible = false
+layout_mode = 0
+offset_left = 32.0
+offset_top = 405.0
+offset_right = 299.0
+offset_bottom = 423.0
+mouse_filter = 2
+texture = ExtResource("11_p51f0")
+expand_mode = 1
+
 [node name="Popup" type="PanelContainer" parent="." unique_id=811324710]
 unique_name_in_owner = true
-visible = false
 custom_minimum_size = Vector2(1000, 580)
 clip_contents = true
 layout_mode = 1
@@ -527,6 +580,7 @@ alignment = 0
 
 [node name="TabC" type="Button" parent="Popup/Margin/VBox/Column/ManualTabs/LeftVBox" unique_id=535217417]
 unique_name_in_owner = true
+visible = false
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
@@ -568,7 +622,6 @@ alignment = 0
 
 [node name="TabE" type="Button" parent="Popup/Margin/VBox/Column/ManualTabs/LeftVBox" unique_id=700178490]
 unique_name_in_owner = true
-visible = false
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
@@ -592,8 +645,15 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.30507714, 0.30507714, 0.30507714, 1)
 theme_override_fonts/font = ExtResource("10_3x1qp")
 text = "* Q opens or closes the manual. 
-W and S switch modules. *"
+W and S switch pages. *"
 horizontal_alignment = 1
+
+[node name="TextureRect" type="TextureRect" parent="Popup/Margin/VBox/Column/ManualTabs/LeftVBox" unique_id=1955548931]
+custom_minimum_size = Vector2(50, 120)
+layout_mode = 2
+texture = ExtResource("12_tnj3e")
+expand_mode = 1
+stretch_mode = 4
 
 [node name="Instruction" type="PanelContainer" parent="Popup/Margin/VBox/Column" unique_id=1932407167]
 layout_mode = 2
@@ -656,57 +716,3 @@ text = "1. Read the topic and the quota at the top.
 4. Broadcaster presses the matching button.
 
 5. Everyone checks that quota and strikes updated."
-
-[node name="rebootPanel" type="Panel" parent="." unique_id=420747158]
-layout_mode = 0
-offset_left = 97.0
-offset_top = 426.0
-offset_right = 243.0
-offset_bottom = 565.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_qarm5")
-
-[node name="rebootBtn" type="Button" parent="rebootPanel" unique_id=2045135203]
-layout_mode = 0
-offset_left = 21.0
-offset_top = 20.0
-offset_right = 126.0
-offset_bottom = 118.0
-theme_override_styles/normal = SubResource("StyleBoxFlat_nipdj")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_1f8g2")
-theme_override_styles/hover = SubResource("StyleBoxFlat_w4p6j")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_tnj3e")
-
-[node name="Polygon2D" type="Polygon2D" parent="rebootPanel/rebootBtn" unique_id=1017842444]
-position = Vector2(-3.0000014, -13.999994)
-scale = Vector2(1.6836481, 1.352593)
-polygon = PackedVector2Array(36, 23, 23, 48, 34, 48, 29, 68, 46.218155, 39.18399, 35, 39)
-
-[node name="TextureRect" type="TextureRect" parent="rebootPanel/rebootBtn" unique_id=1845534985]
-show_behind_parent = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = SubResource("GradientTexture2D_gn6xx")
-
-[node name="Panel" type="Panel" parent="rebootPanel" unique_id=1435398215]
-layout_mode = 0
-offset_left = 41.0
-offset_top = 139.0
-offset_right = 104.0
-offset_bottom = 222.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_m36wf")
-
-[node name="loadingBar" type="TextureRect" parent="." unique_id=1922047053]
-visible = false
-layout_mode = 0
-offset_left = 32.0
-offset_top = 405.0
-offset_right = 299.0
-offset_bottom = 423.0
-mouse_filter = 2
-texture = ExtResource("11_p51f0")
-expand_mode = 1

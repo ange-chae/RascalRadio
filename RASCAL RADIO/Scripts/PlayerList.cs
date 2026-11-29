@@ -89,15 +89,30 @@ public partial class PlayerList : Control
         return !cleared;
     }
 
+    private const string LobbyBgmPath = "res://assets/sfx/bgm/LOBBY.mp3";
+
     public override void _Ready()
     {
         _networkManager = GetNodeOrNull<NetworkManager>("/root/NetworkManager");
         var playerListBgm = GetNodeOrNull<AudioStreamPlayer>("PlayerListBgm");
-        if (playerListBgm?.Stream is AudioStreamMP3 lobbyTrack)
+        AudioStream lobbyTrack = ResourceLoader.Exists(LobbyBgmPath) ? GD.Load<AudioStream>(LobbyBgmPath) : null;
+        if (lobbyTrack == null)
+            GD.PrintErr($"PlayerList: music not found at {LobbyBgmPath}");
+        else
         {
-            lobbyTrack.Loop = true;
-            playerListBgm.Play();
+            if (playerListBgm == null)   // no node in the scene: make one
+            {
+                playerListBgm = new AudioStreamPlayer
+                {
+                    Name = "PlayerListBgm",
+                    Bus = AudioServer.GetBusIndex("Music") >= 0 ? "Music" : "Master"
+                };
+                AddChild(playerListBgm);
+            }
+            playerListBgm.Stream = lobbyTrack;   // swaps whatever track the scene had
         }
+        if (playerListBgm?.Stream is AudioStreamMP3 mp3) mp3.Loop = true;
+        playerListBgm?.Play();
 
         _lblRoomName = FindChild("lblRoomName", true, false) as Label;
         _txtRoomCode = FindChild("txtRoomCode", true, false) as LineEdit;

@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bh3ysj6s5od0p" path="res://Scripts/Menu.cs" id="1_con2f"]
 [ext_resource type="Texture2D" uid="uid://ed77vo1usk0j" path="res://assets/images/MAINMENU_BG.png" id="2_con2f"]
 [ext_resource type="FontFile" uid="uid://dwohfb0eqoik0" path="res://assets/fonts/LuckiestGuy-Regular.ttf" id="2_ouk20"]
+[ext_resource type="AudioStream" uid="uid://c2fu1t2d0netx" path="res://assets/sfx/BGM/main.mp3" id="2_v86rl"]
 [ext_resource type="StyleBox" uid="uid://cpkmick0xyjgm" path="res://assets/textures/MainPressed.tres" id="4_mhnvy"]
 [ext_resource type="AudioStream" uid="uid://c8e5gqunodvbi" path="res://assets/sfx/start_sfx.mp3" id="5_4ytvr"]
 [ext_resource type="FontFile" uid="uid://bnwbkdo3q00cm" path="res://assets/fonts/Fredoka/static/Fredoka-Medium.ttf" id="6_g3eks"]
@@ -29,7 +30,7 @@ border_color = Color(0.1254902, 0.09019608, 0.25490198, 1)
 corner_radius_top_left = 20
 corner_radius_bottom_right = 20
 
-[node name="Menu" type="Control" unique_id=519871903 node_paths=PackedStringArray("PlayButton", "CreditsButton", "QuitButton", "Fade", "StartSfx")]
+[node name="Menu" type="Control" unique_id=519871903 node_paths=PackedStringArray("PlayButton", "CreditsButton", "SettingsButton", "QuitButton", "Fade", "StartSfx")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -43,9 +44,14 @@ grow_vertical = 2
 script = ExtResource("1_con2f")
 PlayButton = NodePath("VBoxContainer/PlayHolder/PlayButton")
 CreditsButton = NodePath("VBoxContainer/PlayHolder2/CreditsButton")
+SettingsButton = NodePath("VBoxContainer/PlayHolder4/SettingsButton")
 QuitButton = NodePath("VBoxContainer/PlayHolder3/QuitButton")
 Fade = NodePath("Fade")
 StartSfx = NodePath("StartSfx")
+Music = ExtResource("2_v86rl")
+MusicPath = null
+MusicVolumeDb = null
+MusicFadeInSeconds = null
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=863903393]
 layout_mode = 1
@@ -70,10 +76,10 @@ anchor_left = 0.598
 anchor_top = 0.78200006
 anchor_right = 0.598
 anchor_bottom = 0.80600005
-offset_left = -617.846
-offset_top = -120.13403
-offset_right = -351.669
-offset_bottom = 71.57794
+offset_left = -596.846
+offset_top = -105.13403
+offset_right = -330.669
+offset_bottom = 86.57794
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 20
@@ -85,10 +91,10 @@ layout_mode = 2
 modulate = Color(0.99215686, 1, 1, 1)
 custom_minimum_size = Vector2(0, 70)
 layout_mode = 0
-offset_left = 22.0
-offset_top = -7.0
-offset_right = 269.31122
-offset_bottom = 63.0
+offset_left = 21.0
+offset_top = -9.0
+offset_right = 263.19946
+offset_bottom = 61.0
 rotation = -0.034906585
 theme = SubResource("Theme_0mg3e")
 theme_override_colors/font_color = Color(0.1254902, 0.09019608, 0.25490198, 1)
@@ -110,10 +116,10 @@ layout_mode = 2
 modulate = Color(0.99215686, 1, 1, 1)
 custom_minimum_size = Vector2(0, 70)
 layout_mode = 0
-offset_left = 94.0
-offset_top = 48.0
-offset_right = 331.0
-offset_bottom = 118.0
+offset_left = 152.0
+offset_top = 52.0
+offset_right = 310.0
+offset_bottom = 122.0
 theme = SubResource("Theme_0mg3e")
 theme_override_colors/font_color = Color(0.1254902, 0.09019608, 0.25490198, 1)
 theme_override_colors/font_pressed_color = Color(0.1254902, 0.09019608, 0.25490198, 1)
@@ -128,6 +134,31 @@ theme_override_styles/disabled = ExtResource("4_mhnvy")
 text = "Credits
 "
 
+[node name="PlayHolder4" type="Control" parent="VBoxContainer" unique_id=1393756932]
+layout_mode = 2
+
+[node name="SettingsButton" type="Button" parent="VBoxContainer/PlayHolder4" unique_id=105089887]
+modulate = Color(0.99215686, 1, 1, 1)
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 0
+offset_left = -30.0
+offset_top = 33.0
+offset_right = 145.0
+offset_bottom = 103.0
+theme = SubResource("Theme_0mg3e")
+theme_override_colors/font_color = Color(0.1254902, 0.09019608, 0.25490198, 1)
+theme_override_colors/font_pressed_color = Color(0.1254902, 0.09019608, 0.25490198, 1)
+theme_override_colors/font_hover_color = Color(0.1254902, 0.09019608, 0.25490198, 1)
+theme_override_colors/font_disabled_color = Color(0.1254902, 0.09019608, 0.25490198, 1)
+theme_override_fonts/font = ExtResource("2_ouk20")
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_ljla7")
+theme_override_styles/pressed = ExtResource("4_mhnvy")
+theme_override_styles/hover = SubResource("StyleBoxFlat_lti8b")
+theme_override_styles/disabled = ExtResource("4_mhnvy")
+text = "Options
+"
+
 [node name="PlayHolder3" type="Control" parent="VBoxContainer" unique_id=654215238]
 layout_mode = 2
 
@@ -135,10 +166,10 @@ layout_mode = 2
 modulate = Color(0.99215686, 1, 1, 1)
 custom_minimum_size = Vector2(0, 70)
 layout_mode = 0
-offset_left = 35.0
-offset_top = 109.0
-offset_right = 259.53937
-offset_bottom = 179.0
+offset_left = 17.0
+offset_top = 94.0
+offset_right = 241.53937
+offset_bottom = 164.0
 rotation = 0.034906585
 theme = SubResource("Theme_0mg3e")
 theme_override_colors/font_color = Color(0.1254902, 0.09019608, 0.25490198, 1)
@@ -173,7 +204,6 @@ color = Color(0, 0, 0, 0)
 [node name="StartSfx" type="AudioStreamPlayer" parent="." unique_id=2061397488]
 stream = ExtResource("5_4ytvr")
 volume_db = -6.0
-bus = &"SFX"
 
 [node name="MenuBGM" type="AudioStreamPlayer" parent="." unique_id=32080819]
 volume_db = -14.0
