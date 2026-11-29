@@ -162,20 +162,6 @@ public partial class PlayerList : Control
         UpdateLevelVisualLocal(_currentLevelIndex);
         _isInitialLoad = false;
 
-        // Someone left in the middle of a game: the game sent us back here, so say so.
-        var gs = GameSession.Instance;
-        if (gs != null && !string.IsNullOrEmpty(gs.LobbyNotice))
-        {
-            string notice = gs.LobbyNotice;
-            gs.LobbyNotice = "";
-            GetTree().CreateTimer(0.5).Timeout += () =>   // after the fade-in from black
-            {
-                if (!IsInstanceValid(this) || !IsInsideTree()) return;
-                ShowStatusMessage(notice, new Color("#F44336"));
-                Sfx.Play(this, "cancel_sfx", -8f);
-            };
-        }
-
         CanvasLayer fadeLayer = new CanvasLayer { Layer = 100 };
         AddChild(fadeLayer);
         ColorRect fadeRect = new ColorRect { Color = new Color(0, 0, 0, 1) };
@@ -457,7 +443,7 @@ public partial class PlayerList : Control
         {
             if (Multiplayer.IsServer())
             {
-                bool enoughPlayers = playerCount >= 2;
+                bool enoughPlayers = playerCount == NetworkManager.MaxPlayers;
                 bool levelLocked = IsLevelLocked(_currentLevelIndex);
                 _btnStartGame.Disabled = !everyoneReady || hasRoleConflict || !enoughPlayers || levelLocked;
 
@@ -533,9 +519,9 @@ public partial class PlayerList : Control
 
         bool hasRoleConflict = roleCounts.Values.Any(count => count > 1);
 
-        if (playerCount < 2)
+        if (playerCount < NetworkManager.MaxPlayers)
         {
-            ShowStatusMessage("Waiting for more players to join...", new Color("#FF9800"));
+            ShowStatusMessage($"Waiting for all {NetworkManager.MaxPlayers} players to join...", new Color("#FF9800"));
         }
         else if (hasRoleConflict)
         {
@@ -659,10 +645,33 @@ public partial class PlayerList : Control
         GetTree().ChangeSceneToFile("res://scenes/lobby.tscn");
     }
 
+    private bool HasFullReadyTeam()
+    {
+        if (_networkManager == null || _networkManager.Players.Count != NetworkManager.MaxPlayers)
+            return false;
+
+        var roles = new List<string>(NetworkManager.MaxPlayers);
+        foreach (long peerId in _networkManager.Players.Keys)
+        {
+            if (!PlayerReady.TryGetValue(peerId, out bool ready) || !ready)
+                return false;
+            if (!PlayerRoles.TryGetValue(peerId, out string role) || string.IsNullOrWhiteSpace(role))
+                return false;
+            roles.Add(role);
+        }
+
+        return roles.Distinct(StringComparer.OrdinalIgnoreCase).Count() == NetworkManager.MaxPlayers;
+    }
+
     private void OnStartGamePressed()
     {
         if (!Multiplayer.IsServer()) return;
         if (IsLevelLocked(_currentLevelIndex)) return;
+        if (!HasFullReadyTeam())
+        {
+            ShowStatusMessage($"All {NetworkManager.MaxPlayers} players need unique roles and must be ready.", new Color("#FF9800"));
+            return;
+        }
         Rpc(MethodName.StartGameRpc, _currentLevelIndex);
     }
 

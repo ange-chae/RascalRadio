@@ -10,6 +10,7 @@
 [ext_resource type="FontFile" uid="uid://hd4bvqjo0egh" path="res://assets/fonts/PressStart2P-Regular.ttf" id="8_cl4jf"]
 [ext_resource type="Script" uid="uid://b3bx6fw323o1y" path="res://assets/textures/RetroBar.cs" id="9_cl4jf"]
 [ext_resource type="FontFile" uid="uid://4uhripe2c31v" path="res://assets/fonts/Fredoka/static/Fredoka-Regular.ttf" id="10_3x1qp"]
+[ext_resource type="Texture2D" uid="uid://dprv1pod56gdj" path="res://assets/images/loading.png" id="11_p51f0"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_p51f0"]
 bg_color = Color(0.174824, 0.16032493, 0.17210701, 1)
@@ -98,6 +99,7 @@ corner_radius_bottom_left = 8
 
 [sub_resource type="SystemFont" id="SystemFont_bj2yc"]
 font_names = PackedStringArray("Bahnschrift")
+subpixel_positioning = 0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xncut"]
 bg_color = Color(0.97202593, 0.86976284, 0.6735017, 1)
@@ -158,6 +160,7 @@ bg_color = Color(0.6, 0.6, 0.6, 0)
 
 [sub_resource type="SystemFont" id="SystemFont_ckgnr"]
 font_names = PackedStringArray("Bahnschrift")
+subpixel_positioning = 0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qarm5"]
 bg_color = Color(0.627451, 0.59607846, 0.5411765, 1)
@@ -231,8 +234,10 @@ script = ExtResource("1_t02kc")
 [node name="Background" type="TextureRect" parent="." unique_id=1732828906]
 unique_name_in_owner = true
 layout_mode = 0
-offset_right = 1152.0
-offset_bottom = 648.0
+offset_left = 37.0
+offset_top = 31.0
+offset_right = 1189.0
+offset_bottom = 679.0
 rotation = 0.00040847136
 expand_mode = 1
 
@@ -312,6 +317,9 @@ theme_override_font_sizes/font_size = 12
 theme_override_styles/background = SubResource("StyleBoxFlat_kawat")
 show_percentage = false
 script = ExtResource("9_cl4jf")
+Segments = null
+DangerBelow = null
+WarnBelow = null
 
 [node name="SignalLabel" type="Label" parent="Computer/compScreen" unique_id=1034367335]
 unique_name_in_owner = true
@@ -342,6 +350,9 @@ theme_override_font_sizes/font_size = 12
 theme_override_styles/background = SubResource("StyleBoxFlat_kawat")
 show_percentage = false
 script = ExtResource("9_cl4jf")
+Segments = null
+DangerBelow = null
+WarnBelow = null
 
 [node name="StrikeCount" type="Label" parent="Computer/compScreen" unique_id=1903162605]
 unique_name_in_owner = true
@@ -678,6 +689,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 texture = SubResource("GradientTexture2D_gn6xx")
 
 [node name="Panel" type="Panel" parent="rebootPanel" unique_id=1435398215]
@@ -687,3 +699,14 @@ offset_top = 139.0
 offset_right = 104.0
 offset_bottom = 222.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_m36wf")
+
+[node name="loadingBar" type="TextureRect" parent="." unique_id=1922047053]
+visible = false
+layout_mode = 0
+offset_left = 32.0
+offset_top = 405.0
+offset_right = 299.0
+offset_bottom = 423.0
+mouse_filter = 2
+texture = ExtResource("11_p51f0")
+expand_mode = 1

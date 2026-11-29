@@ -6,6 +6,10 @@ using Godot;
 public partial class GameOverScreen : CanvasLayer
 {
     public string LobbyScenePath { get; set; } = "res://scenes/lobby.tscn";   // kept so nothing else breaks
+    public string ReasonOverride { get; set; } = "";
+    public string SubtitleOverride { get; set; } = "";
+    public bool AllowRestart { get; set; } = true;
+    public bool ShowStrikeMarks { get; set; } = true;
 
     private static readonly Color Cream = new("FBEFD9");
     private static readonly Color Red = new("E5484D");
@@ -67,40 +71,48 @@ public partial class GameOverScreen : CanvasLayer
 
         // ---------- one red X per strike ----------
         int max = GameSession.MaxStrikes;
-        var row = new HBoxContainer
+        if (ShowStrikeMarks)
         {
-            Alignment = BoxContainer.AlignmentMode.Center,
-            SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter,
-        };
-        row.AddThemeConstantOverride("separation", 14);
-        box.AddChild(row);
-
-        for (int i = 0; i < max; i++)
-        {
-            var b = new PanelContainer
+            var row = new HBoxContainer
             {
-                CustomMinimumSize = new Vector2(70, 70),
-                PivotOffset = new Vector2(35, 35),
-                Scale = Vector2.Zero,
+                Alignment = BoxContainer.AlignmentMode.Center,
+                SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter,
             };
-            var bs = new StyleBoxFlat { BgColor = new Color("2A0A0C"), BorderColor = Red };
-            bs.SetBorderWidthAll(4);
-            bs.SetCornerRadiusAll(10);
-            b.AddThemeStyleboxOverride("panel", bs);
-            var x = Lbl("X", 48, Red);
-            x.VerticalAlignment = VerticalAlignment.Center;
-            b.AddChild(x);
-            row.AddChild(b);
-            _boxes.Add(b);
+            row.AddThemeConstantOverride("separation", 14);
+            box.AddChild(row);
+
+            for (int i = 0; i < max; i++)
+            {
+                var b = new PanelContainer
+                {
+                    CustomMinimumSize = new Vector2(70, 70),
+                    PivotOffset = new Vector2(35, 35),
+                    Scale = Vector2.Zero,
+                };
+                var bs = new StyleBoxFlat { BgColor = new Color("2A0A0C"), BorderColor = Red };
+                bs.SetBorderWidthAll(4);
+                bs.SetCornerRadiusAll(10);
+                b.AddThemeStyleboxOverride("panel", bs);
+                var x = Lbl("X", 48, Red);
+                x.VerticalAlignment = VerticalAlignment.Center;
+                b.AddChild(x);
+                row.AddChild(b);
+                _boxes.Add(b);
+            }
         }
 
         // ---------- text ----------
-        string reason = max == 1 ? "NO MISTAKES ALLOWED. THE STATION IS DOWN." : $"{max} STRIKES. THE STATION IS DOWN.";
+        string reason = string.IsNullOrWhiteSpace(ReasonOverride)
+            ? (max == 1 ? "NO MISTAKES ALLOWED. THE STATION IS DOWN." : $"{max} STRIKES. THE STATION IS DOWN.")
+            : ReasonOverride;
         _reason = Lbl(reason, 24, Soft);
+        _reason.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _reason.Modulate = new Color(1, 1, 1, 0);
         box.AddChild(_reason);
 
-        _sub = Lbl("The broadcast has gone silent...", 16, Faded);
+        _sub = Lbl(string.IsNullOrWhiteSpace(SubtitleOverride)
+            ? "The broadcast has gone silent..."
+            : SubtitleOverride, 16, Faded);
         _sub.Modulate = new Color(1, 1, 1, 0);
         box.AddChild(_sub);
 
@@ -116,6 +128,7 @@ public partial class GameOverScreen : CanvasLayer
         box.AddChild(_btnRow);
 
         _restartBtn = MakeButton("RESTART", outline: true);
+        _restartBtn.Visible = AllowRestart;
         _restartBtn.Pressed += Restart;
         _btnRow.AddChild(_restartBtn);
 

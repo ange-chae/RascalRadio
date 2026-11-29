@@ -298,8 +298,8 @@ public partial class NetworkManager : Node
 	{
 		GD.Print("Host disconnected from the server.");
 		DisconnectFromRoom();
-		DisconnectReason = "Studio terminated.";
-		RoomTerminated?.Invoke("Studio terminated.");
+		DisconnectReason = "The host has left. You have been returned to the lobby.";
+		RoomTerminated?.Invoke(DisconnectReason);
 	}
 
 	private void OnPeerDisconnected(long id)

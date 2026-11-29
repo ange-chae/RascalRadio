@@ -235,7 +235,7 @@ private void PlaySfx(AudioStream stream, float volumeDb)
 
 		if (_networkManager != null && !string.IsNullOrEmpty(_networkManager.DisconnectReason))
 		{
-			ShowPopupMessage("Studio Closed", _networkManager.DisconnectReason);
+			ShowPopupMessage("Host Left", _networkManager.DisconnectReason);
 			_networkManager.DisconnectReason = "";
 		}
 

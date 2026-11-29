@@ -10,13 +10,16 @@ public partial class TechnicianInterface : PopupFrame
 {
     // ===== BLACKOUT SYSTEM =====
     private ColorRect _blackoutOverlay;
-    private ProgressBar _rebootMeter;
-    private Label _rebootLabel;
+    private TextureRect _loadingBarFrame;
+    private ProgressBar _loadingBar;
+    private Label _loadingLabel;
+    private Button _rebootBtn;
+    private bool _loadingBarShownThisBlackout = false;  // kept for EndBlackout cleanup guard
     private Timer _blackoutRngTimer;
     private Timer _flickerTimer;
     private bool _manualLocked;
     private bool _isBlackout = false;
-    private bool _isHolding = false;
+    private bool _isHoldingReboot = false;
     private float _rebootProgress = 0f;
     private int _flickerCount = 0;
 
@@ -476,7 +479,7 @@ public partial class TechnicianInterface : PopupFrame
             "If the tabs look wrong, check each page title before you read out a rule."));
 
         sb.Append(Section("BLACKOUT",
-            "When the power cuts, the manual is locked. Hold the reboot control until the meter fills (about 6 seconds). Letting go drains it."));
+            "When the power cuts, the manual is locked. Hold the reboot control until the meter fills (about 6 seconds). Releasing it drains the meter."));
 
         sb.Append(Section("SCORE",
             "Out of 50: Task Completion 25 + Accuracy 25. Every mistake on a task takes 25% of that task's accuracy points.\n" +
@@ -537,11 +540,31 @@ public partial class TechnicianInterface : PopupFrame
     private void SetupBlackoutSystem()
     {
         // --- Promote the lit HUD nodes above the future overlay ---
-        // Task panel (Hudbar, top-right) and TimePanel stay visible during blackout.
-        foreach (var nodePath in new[] { "Task", "TimePanel" })
+        // Task panel (Hudbar, top-right), TimePanel, and rebootPanel stay visible during blackout.
+        foreach (var nodePath in new[] { "Task", "TimePanel", "rebootPanel" })
         {
             var n = GetNodeOrNull<Control>(nodePath);
             if (n != null) { n.ZAsRelative = false; n.ZIndex = 55; }
+        }
+
+        bool isLevel3 = GameSession.Instance?.LevelId == "emergency_broadcast";
+        var rebootPanel = GetNodeOrNull<Control>("rebootPanel");
+        if (rebootPanel != null)
+        {
+            rebootPanel.Visible = isLevel3;
+            rebootPanel.ZAsRelative = false;
+            rebootPanel.ZIndex = 100;
+            rebootPanel.MouseFilter = MouseFilterEnum.Ignore;
+        }
+
+        _rebootBtn = GetNodeOrNull<Button>("rebootPanel/rebootBtn");
+        if (_rebootBtn != null)
+        {
+            _rebootBtn.ZAsRelative = false;
+            _rebootBtn.ZIndex = 101;
+            _rebootBtn.MouseFilter = MouseFilterEnum.Stop;
+            _rebootBtn.ButtonDown += OnRebootBtnDown;
+            _rebootBtn.ButtonUp += OnRebootBtnUp;
         }
 
         // --- Full-screen blackout overlay ---
@@ -554,44 +577,75 @@ public partial class TechnicianInterface : PopupFrame
         _blackoutOverlay.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(_blackoutOverlay);
 
-        // --- Reboot progress bar (grows from bottom of screen) ---
-        _rebootMeter = new ProgressBar
+        _loadingBarFrame = GetNodeOrNull<TextureRect>("loadingBar");
+        if (_loadingBarFrame != null)
+        {
+            _loadingBarFrame.Visible = false;
+            _loadingBarFrame.MouseFilter = MouseFilterEnum.Ignore;
+        }
+
+        // --- Loading bar (hidden by default, appears when rebootBtn is clicked during blackout) ---
+        _loadingBar = new ProgressBar
         {
             MinValue = 0,
             MaxValue = 100,
             Value = 0,
             ShowPercentage = false,
-            FillMode = (int)ProgressBar.FillModeEnum.BottomToTop,
+            FillMode = (int)ProgressBar.FillModeEnum.BeginToEnd,
+            ZAsRelative = false,
             ZIndex = 60,
             Visible = false,
         };
-        // Style: emergency green glow
-        var fillStyle = new StyleBoxFlat { BgColor = new Color(0.1f, 0.85f, 0.4f, 0.75f) };
-        var bgStyle = new StyleBoxFlat { BgColor = new Color(0.0f, 0.0f, 0.0f, 0.0f) };
-        _rebootMeter.AddThemeStyleboxOverride("fill", fillStyle);
-        _rebootMeter.AddThemeStyleboxOverride("background", bgStyle);
-        _rebootMeter.SetAnchorsPreset(Control.LayoutPreset.BottomWide);
-        _rebootMeter.CustomMinimumSize = new Vector2(0, 80);
-        // Offset up by 80 px so it sits flush at the bottom edge
-        _rebootMeter.OffsetTop = -80;
-        _rebootMeter.OffsetBottom = 0;
-        AddChild(_rebootMeter);
-
-        // --- "HOLD TO REBOOT" label sitting just above the meter ---
-        _rebootLabel = new Label
+        var fillStyle = new StyleBoxFlat
         {
-            Text = "▲  HOLD TO REBOOT  ▲",
+            BgColor = new Color(0.16f, 0.68f, 0.36f, 1f),
+            CornerRadiusTopLeft = 4,
+            CornerRadiusTopRight = 4,
+            CornerRadiusBottomLeft = 4,
+            CornerRadiusBottomRight = 4,
+        };
+        var bgStyle = new StyleBoxFlat { BgColor = new Color(0f, 0f, 0f, 0f) };
+        _loadingBar.AddThemeStyleboxOverride("fill", fillStyle);
+        _loadingBar.AddThemeStyleboxOverride("background", bgStyle);
+        _loadingBar.Position = new Vector2(38, 408);
+        _loadingBar.Size = new Vector2(255, 12);
+        AddChild(_loadingBar);
+
+        _loadingLabel = new Label
+        {
+            Text = "REBOOTING...",
             HorizontalAlignment = HorizontalAlignment.Center,
+            ZAsRelative = false,
             ZIndex = 61,
             Visible = false,
         };
-        _rebootLabel.AddThemeColorOverride("font_color", new Color(0.1f, 0.9f, 0.4f, 1f));
-        _rebootLabel.AddThemeColorOverride("font_shadow_color", new Color(0f, 0f, 0f, 1f));
-        _rebootLabel.AddThemeFontSizeOverride("font_size", 20);
-        _rebootLabel.SetAnchorsPreset(Control.LayoutPreset.BottomWide);
-        _rebootLabel.OffsetTop = -112;
-        _rebootLabel.OffsetBottom = -84;
-        AddChild(_rebootLabel);
+        _loadingLabel.AddThemeColorOverride("font_color", Colors.White);
+        _loadingLabel.AddThemeColorOverride("font_shadow_color", Colors.Black);
+        _loadingLabel.AddThemeFontSizeOverride("font_size", 18);
+        _loadingLabel.Position = new Vector2(55, 376);
+        _loadingLabel.Size = new Vector2(230, 24);
+        AddChild(_loadingLabel);
+
+        // --- Small shortcut button at the bottom of the screen to simulate blackout ---
+        var simBlackoutBtn = new Button
+        {
+            Text = "⚡ Blackout",
+            Visible = isLevel3,
+            ZAsRelative = false,
+            ZIndex = 56,
+        };
+        simBlackoutBtn.AddThemeFontSizeOverride("font_size", 12);
+        simBlackoutBtn.SetAnchorsPreset(Control.LayoutPreset.BottomLeft);
+        simBlackoutBtn.OffsetLeft = 12;
+        simBlackoutBtn.OffsetTop = -36;
+        simBlackoutBtn.OffsetRight = 108;
+        simBlackoutBtn.OffsetBottom = -10;
+        simBlackoutBtn.Pressed += () =>
+        {
+            if (!_isBlackout && _flickerTimer.IsStopped())
+                StartFlicker();
+        };
+        AddChild(simBlackoutBtn);
 
         // --- Flicker timer ---
         _flickerTimer = new Timer { WaitTime = FlickerInterval, OneShot = false };
@@ -638,16 +692,35 @@ public partial class TechnicianInterface : PopupFrame
         }
     }
 
+    private void OnRebootBtnDown()
+    {
+        if (!_isBlackout || _isHoldingReboot) return;
+        _isHoldingReboot = true;
+        Sfx.Play(this, "reboot", -4f);
+    }
+
+    private void OnRebootBtnUp()
+    {
+        if (!_isHoldingReboot) return;
+        _isHoldingReboot = false;
+        if (_isBlackout)
+            Sfx.Play(this, "Night_Vision_OFF", -4f);
+    }
+
     // Phase 2: Full blackout
     private void TriggerBlackout()
     {
         _isBlackout = true;
+        _isHoldingReboot = false;
         _rebootProgress = 0f;
-        _rebootMeter.Value = 0;
+        _loadingBarShownThisBlackout = false;  // reset guard
+        _loadingBar.Value = 0;
+        _loadingBar.Visible = false;    // always hidden at blackout start
+        if (_loadingBarFrame != null) _loadingBarFrame.Visible = false;
+        _loadingLabel.Visible = false;
 
         _blackoutOverlay.Visible = true;
-        _rebootMeter.Visible = true;
-        _rebootLabel.Visible = true;
+        Sfx.Play(this, "powerdown", -4f);
     }
 
     public override void _Process(double delta)
@@ -657,28 +730,22 @@ public partial class TechnicianInterface : PopupFrame
 
         if (!_isBlackout) return;
 
-        // Detect hold: left mouse held AND cursor is NOT over the main blackout overlay area
-        // (allowing the lit bar nodes to receive the hold naturally from anywhere on screen).
-        _isHolding = Input.IsMouseButtonPressed(MouseButton.Left)
-                  || Input.IsActionPressed("ui_accept");   // Spacebar / gamepad A as fallback
-
-        if (_isHolding)
+        if (_isHoldingReboot)
         {
             _rebootProgress += (float)delta / RebootDuration;
             _rebootProgress = Mathf.Min(_rebootProgress, 1.0f);
-
-            // Animate the label to pulse
-            float pulse = 0.6f + 0.4f * Mathf.Sin((float)Time.GetTicksMsec() / 200f);
-            _rebootLabel.Modulate = new Color(1f, 1f, 1f, pulse);
         }
         else
         {
             _rebootProgress -= (float)delta * DecayRate;
             _rebootProgress = Mathf.Max(_rebootProgress, 0f);
-            _rebootLabel.Modulate = Colors.White;
         }
 
-        _rebootMeter.Value = _rebootProgress * 100.0;
+        bool showLoading = _isHoldingReboot || _rebootProgress > 0f;
+        _loadingBar.Visible = showLoading;
+        if (_loadingBarFrame != null) _loadingBarFrame.Visible = showLoading;
+        _loadingLabel.Visible = showLoading;
+        _loadingBar.Value = _rebootProgress * 100.0;
 
         if (_rebootProgress >= 1.0f)
             EndBlackout();
@@ -689,6 +756,7 @@ public partial class TechnicianInterface : PopupFrame
     {
         _isBlackout = false;
         _rebootProgress = 0f;
+        _loadingBarShownThisBlackout = false;
         GameSession.Instance?.ReportBlackoutSequence(false);
 
         // Brief restore flash
@@ -698,9 +766,10 @@ public partial class TechnicianInterface : PopupFrame
              .SetTrans(Tween.TransitionType.Expo).SetEase(Tween.EaseType.Out);
 
         _blackoutOverlay.Visible = false;
-        _rebootMeter.Visible = false;
-        _rebootLabel.Visible = false;
-        _rebootMeter.Value = 0;
+        _loadingBar.Visible = false;
+        if (_loadingBarFrame != null) _loadingBarFrame.Visible = false;
+        _loadingLabel.Visible = false;
+        _loadingBar.Value = 0;
         SetManualLocked(false);
 
         // Schedule the next random blackout (Level 3 only — guard in case level changed)
@@ -881,6 +950,28 @@ public partial class TechnicianInterface : PopupFrame
 
     public override void _Input(InputEvent e)
     {
+        // The full-screen blackout overlay blocks GUI picking. Track the reboot button's
+        // press and release here so the hold works through the overlay.
+        if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left } rebootMouse)
+        {
+            if (_isBlackout
+                && rebootMouse.Pressed
+                && _rebootBtn != null
+                && _rebootBtn.GetGlobalRect().HasPoint(rebootMouse.GlobalPosition))
+            {
+                OnRebootBtnDown();
+                GetViewport().SetInputAsHandled();
+                return;
+            }
+
+            if (!rebootMouse.Pressed && _isHoldingReboot)
+            {
+                OnRebootBtnUp();
+                GetViewport().SetInputAsHandled();
+                return;
+            }
+        }
+
         if (e is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } mb) return;
 
         var popup = GetNodeOrNull<Control>("%Popup");
