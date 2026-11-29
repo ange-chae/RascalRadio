@@ -159,6 +159,66 @@ bg_color = Color(0.6, 0.6, 0.6, 0)
 [sub_resource type="SystemFont" id="SystemFont_ckgnr"]
 font_names = PackedStringArray("Bahnschrift")
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qarm5"]
+bg_color = Color(0.627451, 0.59607846, 0.5411765, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.23921569, 0.22352941, 0.19215687, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nipdj"]
+bg_color = Color(0.60038817, 0.60038817, 0.60038817, 0)
+border_width_left = 4
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 6
+border_color = Color(0.08176675, 0.24873728, 0.338507, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1f8g2"]
+bg_color = Color(0.28657773, 0.44545454, 0.7821049, 0.09019608)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.11372549, 0.31764707, 0.42745098, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_w4p6j"]
+bg_color = Color(0.69803923, 0.93333334, 0.8392157, 0.1764706)
+border_width_left = 4
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 6
+border_color = Color(0.08235294, 0.24705882, 0.3372549, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tnj3e"]
+bg_color = Color(0.1882353, 0.46666667, 0.62352943, 1)
+border_width_left = 4
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 6
+border_color = Color(0.08235294, 0.24705882, 0.3372549, 1)
+
+[sub_resource type="Gradient" id="Gradient_sggwb"]
+colors = PackedColorArray(0.29868355, 0.72170204, 0.7220801, 1, 0.18802646, 0.46528184, 0.6233622, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_gn6xx"]
+gradient = SubResource("Gradient_sggwb")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m36wf"]
+bg_color = Color(0.627451, 0.59607846, 0.5411765, 1)
+border_width_left = 3
+border_width_top = 5
+border_width_right = 3
+border_color = Color(0.23921569, 0.22352941, 0.19215687, 1)
+
 [node name="technician_interface" type="Control" unique_id=414412270]
 layout_mode = 3
 anchors_preset = 15
@@ -173,6 +233,7 @@ unique_name_in_owner = true
 layout_mode = 0
 offset_right = 1152.0
 offset_bottom = 648.0
+rotation = 0.00040847136
 expand_mode = 1
 
 [node name="TimePanel" type="PanelContainer" parent="." unique_id=745484550]
@@ -251,9 +312,6 @@ theme_override_font_sizes/font_size = 12
 theme_override_styles/background = SubResource("StyleBoxFlat_kawat")
 show_percentage = false
 script = ExtResource("9_cl4jf")
-Segments = null
-DangerBelow = null
-WarnBelow = null
 
 [node name="SignalLabel" type="Label" parent="Computer/compScreen" unique_id=1034367335]
 unique_name_in_owner = true
@@ -284,9 +342,6 @@ theme_override_font_sizes/font_size = 12
 theme_override_styles/background = SubResource("StyleBoxFlat_kawat")
 show_percentage = false
 script = ExtResource("9_cl4jf")
-Segments = null
-DangerBelow = null
-WarnBelow = null
 
 [node name="StrikeCount" type="Label" parent="Computer/compScreen" unique_id=1903162605]
 unique_name_in_owner = true
@@ -321,7 +376,7 @@ unique_name_in_owner = true
 layout_mode = 0
 offset_left = 420.0
 offset_top = 477.0
-offset_right = 715.0
+offset_right = 714.0
 offset_bottom = 526.0
 text = "Open Manual "
 
@@ -590,3 +645,45 @@ text = "1. Read the topic and the quota at the top.
 4. Broadcaster presses the matching button.
 
 5. Everyone checks that quota and strikes updated."
+
+[node name="rebootPanel" type="Panel" parent="." unique_id=420747158]
+layout_mode = 0
+offset_left = 97.0
+offset_top = 426.0
+offset_right = 243.0
+offset_bottom = 565.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_qarm5")
+
+[node name="rebootBtn" type="Button" parent="rebootPanel" unique_id=2045135203]
+layout_mode = 0
+offset_left = 21.0
+offset_top = 20.0
+offset_right = 126.0
+offset_bottom = 118.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_nipdj")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_1f8g2")
+theme_override_styles/hover = SubResource("StyleBoxFlat_w4p6j")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_tnj3e")
+
+[node name="Polygon2D" type="Polygon2D" parent="rebootPanel/rebootBtn" unique_id=1017842444]
+position = Vector2(-3.0000014, -13.999994)
+scale = Vector2(1.6836481, 1.352593)
+polygon = PackedVector2Array(36, 23, 23, 48, 34, 48, 29, 68, 46.218155, 39.18399, 35, 39)
+
+[node name="TextureRect" type="TextureRect" parent="rebootPanel/rebootBtn" unique_id=1845534985]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_gn6xx")
+
+[node name="Panel" type="Panel" parent="rebootPanel" unique_id=1435398215]
+layout_mode = 0
+offset_left = 41.0
+offset_top = 139.0
+offset_right = 104.0
+offset_bottom = 222.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_m36wf")
