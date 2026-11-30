@@ -89,7 +89,7 @@ public partial class PlayerList : Control
         return !cleared;
     }
 
-    private const string LobbyBgmPath = "res://assets/sfx/bgm/LOBBY.mp3";
+    private const string LobbyBgmPath = "res://assets/sfx/BGM/LOBBY.mp3";   // folder name is case-sensitive in the exported exe
 
     public override void _Ready()
     {
@@ -105,11 +105,12 @@ public partial class PlayerList : Control
                 playerListBgm = new AudioStreamPlayer
                 {
                     Name = "PlayerListBgm",
-                    Bus = AudioServer.GetBusIndex("Music") >= 0 ? "Music" : "Master"
                 };
                 AddChild(playerListBgm);
             }
             playerListBgm.Stream = lobbyTrack;   // swaps whatever track the scene had
+            // same bus as the level music, so the BGM mute/volume setting affects the lobby too
+            playerListBgm.Bus = AudioServer.GetBusIndex(AudioSettingsManager.BgmBusName) >= 0 ? AudioSettingsManager.BgmBusName : "Master";
         }
         if (playerListBgm?.Stream is AudioStreamMP3 mp3) mp3.Loop = true;
         playerListBgm?.Play();

@@ -27,7 +27,8 @@ public partial class Credits : Control
 
     // ---- background music ----
     [Export] public AudioStream Music { get; set; }   // optional: otherwise loads MusicPath
-    [Export] public string MusicPath { get; set; } = "res://assets/sfx/bgm/credits.mp3";
+    private const string DefaultMusicPath = "res://assets/sfx/BGM/credits.mp3";   // folder name is case-sensitive in the exported exe
+    [Export] public string MusicPath { get; set; } = DefaultMusicPath;
     [Export(PropertyHint.Range, "-40,6,0.5")] public float MusicVolumeDb { get; set; } = -6f;
     [Export] public float MusicFadeInSeconds { get; set; } = 1.5f;
     [Export] public float MusicFadeOutSeconds { get; set; } = 0.4f;
@@ -448,7 +449,9 @@ void fragment() {
 
     private void StartMusic()
     {
-        Music ??= ResourceLoader.Exists(MusicPath) ? GD.Load<AudioStream>(MusicPath) : null;
+        // If the Inspector still holds an old path (e.g. lowercase "bgm"), fall back to the default one
+        string path = ResourceLoader.Exists(MusicPath) ? MusicPath : DefaultMusicPath;
+        Music ??= ResourceLoader.Exists(path) ? GD.Load<AudioStream>(path) : null;
         if (Music == null)
         {
             GD.PrintErr($"Credits: music not found at {MusicPath}");
@@ -464,7 +467,7 @@ void fragment() {
         {
             Stream = Music,
             VolumeDb = -40f,
-            Bus = AudioServer.GetBusIndex("Music") >= 0 ? "Music" : "Master"
+            Bus = AudioServer.GetBusIndex(AudioSettingsManager.BgmBusName) >= 0 ? AudioSettingsManager.BgmBusName : "Master"
         };
         AddChild(_music);   // child of this scene, so it stops by itself when the scene is left
         _music.Play();
