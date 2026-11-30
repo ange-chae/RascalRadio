@@ -1,4 +1,4 @@
-# 📻 Rascal Radio
+# Rascal Radio
 
 > A co-op radio-station chaos game. Keep the show on air, keep the listeners happy, and keep the raccoon away from the equipment.
 
