@@ -38,6 +38,7 @@ public partial class OperatorInterface : Control
     public override void _Ready()
     {
         var gs = GameSession.Instance;
+        if (gs != null) gs.LocalRole = "Operator";
         AddChild(new GameMusic());
 
         // FIRST, so nothing below can stop the narrator from appearing

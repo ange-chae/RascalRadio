@@ -856,7 +856,7 @@ public partial class GameSession : Node
         if (!correct) Say("Wrong call. That's a strike.");
 
         if (_broadcaster.Strikes >= _broadcaster.MaxStrikes) { Rpc(MethodName.GameOverRpc); return; }
-        if (accept && caller.IsRaccoon) TriggerSabotage();
+        if (accept && caller.IsRaccoon) TriggerSabotage(true);
 
         SyncTasks();
         Rpc(MethodName.SyncCallerRpc, "", "", 0, _callers.Count);   // line goes quiet
@@ -1290,7 +1290,8 @@ public partial class GameSession : Node
 
 
 
-    public void TriggerSabotage()
+    // fromCaller = true when accepting the raccoon caller set it off: that one gets no popup.
+    public void TriggerSabotage(bool fromCaller = false)
     {
         if (!Multiplayer.IsServer() || Ended) return;
 
@@ -1331,6 +1332,26 @@ public partial class GameSession : Node
 
         if (options.Count == 0) return;
         options[_rng.Next(options.Count)]();
+        if (!fromCaller) AnnounceSabotage("Operator");   // piano, keypad and flips all hit the Operator's modules
+    }
+
+    // ---------- Sabotage popup (shown on every player's screen) ----------
+    // Call this whenever a sabotage starts, from any role. Safe to call offline too.
+    // role = whose screen got sabotaged ("Operator", "Broadcaster" or "Technician"); only that player sees the popup.
+    public string LocalRole = "";   // each role screen sets this in _Ready
+
+    public void AnnounceSabotage(string role)
+    {
+        if (Ended) return;
+        if (!Multiplayer.HasMultiplayerPeer()) { ShowSabotagePopupRpc(role); return; }
+        Rpc(MethodName.ShowSabotagePopupRpc, role);
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void ShowSabotagePopupRpc(string role)
+    {
+        if (Ended || GameOver || role != LocalRole) return;
+        SabotagePopup.Show(GetTree());
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

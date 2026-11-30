@@ -118,6 +118,7 @@ public partial class BroadcasterInterface : Control
     public override void _Ready()
     {
         var gs = GameSession.Instance;
+        if (gs != null) gs.LocalRole = "Broadcaster";
         _tutorial = gs != null && gs.IsTutorial;
         if (!_tutorial && gs?.CurrentLevel != null)
         {
@@ -944,7 +945,7 @@ public partial class BroadcasterInterface : Control
         // wait for a calm moment: a live line, nothing else going on
         if (_interruptionActive || !_running || _micLocked) { RetryInterruptionSoon(); return; }
         _interruptions[_rng.Next(_interruptions.Count)]();
-        if (_interruptionActive) Sfx.Play(this, "sabotage_sfx", -6f);
+        if (_interruptionActive) gs.AnnounceSabotage("Broadcaster");   // popup + horn + sabotage sfx
     }
 
     private void EndInterruption()

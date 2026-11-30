@@ -181,6 +181,7 @@ public partial class TechnicianInterface : PopupFrame
     public override void _Ready()
     {
         var gs = GameSession.Instance;
+        if (gs != null) gs.LocalRole = "Technician";
         AddChild(new GameMusic());
 
         // FIRST, so nothing below can stop the tutorial from appearing
@@ -239,7 +240,7 @@ public partial class TechnicianInterface : PopupFrame
         // Only list the modules this level actually uses.
         ApplyLevelTabs(gs);
 
-        string[] tabs = { "%TabA", "%TabB", "%TabC", "%TabD", "%TabE" };
+        string[] tabs = TabPaths;   // all six, including TabF (General Rules)
         for (int i = 0; i < tabs.Length; i++)
         {
             int idx = i;
@@ -701,6 +702,7 @@ public partial class TechnicianInterface : PopupFrame
 
         _blackoutOverlay.Visible = true;
         Sfx.Play(this, "powerdown", -4f);
+        GameSession.Instance?.AnnounceSabotage("Technician");
     }
 
     public override void _Process(double delta)
@@ -900,6 +902,7 @@ public partial class TechnicianInterface : PopupFrame
         _tabsScrambled = true;
         RefreshToast();
         _restoreTimer.Start();
+        gs.AnnounceSabotage("Technician");
     }
 
     private void EndScramble()
@@ -920,7 +923,6 @@ public partial class TechnicianInterface : PopupFrame
         if (_toast == null) return;
         var gs = GameSession.Instance;
         var lines = new List<string>();
-        if (_tabsScrambled) lines.Add("The raccoon scrambled the tabs!\nCheck each page title.");
         if (gs != null && gs.StolenPos > 0) lines.Add($"STOLEN KEY: position {gs.StolenPos} is {gs.StolenKey}");
 
         _toast.Visible = lines.Count > 0;

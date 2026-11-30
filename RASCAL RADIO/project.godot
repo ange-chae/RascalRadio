@@ -13,7 +13,6 @@ config_version=5
 config/name="Rascal Radio"
 run/main_scene="uid://cvkvtb25je5tc"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
-config/icon="res://icon.png"
 
 [autoload]
 
