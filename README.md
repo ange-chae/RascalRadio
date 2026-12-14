@@ -22,7 +22,3 @@ Made by the Rascal Radio team.
 - Joshiel Leonil Dela Cruz: Voice of the Boss
 - Special thanks: Rommel L. Dorin
 
-## 📄 License
-
-<!-- Pick one and add a LICENSE file, e.g. MIT. Note that fonts, music and art may have their own licenses. -->
-All rights reserved unless a license file says otherwise.
